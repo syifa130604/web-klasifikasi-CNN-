@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoVision AI - Intelligence Vehicle Classifier</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-dark: #0b0f19;
+            --card-bg: rgba(22, 28, 45, 0.6);
+            --accent-cyan: #00f2fe;
+            --accent-blue: #4facfe;
+            --text-muted: #8492a6;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at 50% 0%, #1a233a 0%, var(--bg-dark) 70%);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            opacity: 0;
+            animation: fadeInPage 1s ease-out forwards; /* Animasi Masuk Halaman */
+        }
+
+        @keyframes fadeInPage {
+            to { opacity: 1; }
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            transform: translateY(20px);
+            animation: slideUpCard 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+
+        @keyframes slideUpCard {
+            to { transform: translateY(0); }
+        }
+
+        .hero-title {
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+        }
+
+        /* Custom Drag & Drop Area */
+        .upload-box {
+            border: 2px dashed rgba(79, 172, 254, 0.4);
+            border-radius: 16px;
+            padding: 40px 20px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .upload-box:hover {
+            border-color: var(--accent-cyan);
+            background: rgba(0, 242, 254, 0.03);
+            transform: translateY(-2px);
+        }
+
+        .upload-box i {
+            font-size: 3rem;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+
+        .file-input {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        /* Premium Buttons */
+        .btn-gradient {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+            color: #000;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 30px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(0, 242, 254, 0.2);
+        }
+
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(0, 242, 254, 0.4);
+            color: #000;
+        }
+
+        /* Preview & Result Section */
+        .result-img-container {
+            max-height: 280px;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        .result-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* ANIMASI LASER SCANNER CYBERPUNK */
+        .scan-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(to right, transparent, var(--accent-cyan), transparent);
+            box-shadow: 0 0 12px var(--accent-cyan), 0 0 4px var(--accent-cyan);
+            animation: cyberScan 2.5s linear infinite;
+        }
+
+        @keyframes cyberScan {
+            0% { top: 0%; }
+            50% { top: 100%; }
+            100% { top: 0%; }
+        }
+
+        .badge-prediction {
+            font-size: 1.1rem;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 10px;
+            background: rgba(79, 172, 254, 0.15);
+            border: 1px solid var(--accent-blue);
+            color: var(--accent-cyan);
+            display: inline-block;
+            animation: pulseBadge 2s infinite alternate;
+        }
+
+        @keyframes pulseBadge {
+            from { box-shadow: 0 0 5px rgba(0, 242, 254, 0.2); }
+            to { box-shadow: 0 0 15px rgba(0, 242, 254, 0.5); }
+        }
+
+        .progress {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            height: 12px;
+        }
+        .progress-bar {
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan));
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.5);
+        }
+
+        .loading-overlay {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            
+            <div class="text-center mb-4">
+                <div class="mb-2">
+                    <i class="fa-solid fa-microchip-ai" style="font-size: 2.5rem; color: var(--accent-cyan); animation: spinIcon 4s linear infinite;"></i>
+                </div>
+                <h2 class="hero-title mb-1">AutoVision AI</h2>
+                <p style="color: var(--text-muted); font-size: 0.95rem;">Convolutional Neural Network Vehicle Classifier</p>
+            </div>
+
+            <div class="card glass-card p-4 p-md-5">
+                <form action="/" method="POST" enctype="multipart/form-data" id="uploadForm">
+                    
+                    <div class="upload-box mb-4">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <h5 class="fs-6 mb-1">Pilih gambar atau seret ke sini</h5>
+                        <p class="small mb-0" style="color: var(--text-muted);">Mendukung format JPG, JPEG, PNG</p>
+                        <input type="file" name="file" class="file-input" id="imageChooser" required onchange="displayFileName()">
+                    </div>
+
+                    <div id="file-name-target" class="text-center small mb-3 text-info fw-semibold"></div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-gradient btn-lg" id="submitBtn">
+                            <i class="fa-solid fa-wand-magic-sparkles me-2"></i>Analisis Gambar
+                        </button>
+                    </div>
+                </form>
+
+                <div class="loading-overlay text-center my-4" id="loadingView">
+                    <div class="spinner-border text-info mb-2" role="status"></div>
+                    <p class="small mb-0 text-white-50">Sedang mengekstrak fitur & melakukan prediksi CNN...</p>
+                </div>
+
+                {% if prediction %}
+                <hr class="my-4" style="border-color: rgba(255,255,255,0.1);">
+                
+                <div class="result-section">
+                    <h4 class="fs-5 mb-3 text-center" style="letter-spacing: 0.5px;">
+                        <i class="fa-solid fa-chart-pie me-2 text-warning"></i>Hasil Analisis Model CNN
+                    </h4>
+                    
+                    <div class="row align-items-center">
+                        <div class="col-sm-5 mb-3 mb-sm-0">
+                            <div class="result-img-container">
+                                <div class="scan-line"></div> <img src="{{ img_path }}" class="result-img" alt="Uploaded Vehicle">
+                            </div>
+                        </div>
+                        
+                        <div class="col-sm-7">
+                            <div class="mb-2">
+                                <span class="small" style="color: var(--text-muted);">Jenis Terdeteksi:</span>
+                                <div class="mt-1">
+                                    <span class="badge-prediction">
+                                        <i class="fa-solid {{ 'fa-car' if prediction == 'MOBIL (CAR)' else 'fa-motorcycle' }} me-2"></i>
+                                        {{ prediction }}
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <div class="d-flex justify-between small mb-1">
+                                    <span style="color: var(--text-muted);">Tingkat Akurasi / Confidence:</span>
+                                    <span class="ms-auto fw-bold text-info">{{ confidence }}</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                         role="progressbar" 
+                                         style="width: {{ confidence }}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+            </div>
+
+            <div class="text-center mt-4 text-white-50 small">
+                <p>&copy; 2026 Deep Learning Project &bull; Bab 10 CNN Flask Web</p>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    function displayFileName() {
+        const input = document.getElementById('imageChooser');
+        const target = document.getElementById('file-name-target');
+        if(input.files.length > 0) {
+            target.innerHTML = `<i class="fa-solid fa-file-image me-1"></i> File terpilih: ${input.files[0].name}`;
+        }
+    }
+
+    document.getElementById('uploadForm').addEventListener('submit', function() {
+        document.getElementById('loadingView').style.display = 'block';
+        document.getElementById('submitBtn').disabled = true;
+    });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
